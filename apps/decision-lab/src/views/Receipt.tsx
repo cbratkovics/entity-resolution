@@ -357,6 +357,7 @@ export function ReceiptView() {
       </div>
 
       <h3>Decision ledger</h3>
+      <p>For independent reviews, export each ledger separately and <a href="#/adjudicate">compare them in Adjudicate</a>. Importing here merges events into your own history.</p>
       <div className="panel">
         <p className="small">
           {fmtInt(realEvents.length)} real-scenario event(s) stored locally ({fmtInt(events.length - realEvents.length)} synthetic, excluded from receipts). Storage key <code>erlab:v1:{manifest.snapshot_id}:{manifest.analytical_digest.slice(0, 12)}…</code>

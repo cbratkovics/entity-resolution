@@ -1,5 +1,5 @@
 /** Hash routing that survives direct loads on GitHub Pages: `#/view?query`. */
-export const VIEWS = ['compare', 'cases', 'replay', 'sandbox', 'receipt', 'provenance'] as const;
+export const VIEWS = ['compare', 'cases', 'adjudicate', 'replay', 'sandbox', 'receipt', 'provenance'] as const;
 export type View = (typeof VIEWS)[number];
 
 export interface Route {

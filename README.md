@@ -4,6 +4,11 @@ Record linkage between two open music catalogues, measured against labelled grou
 
 [Live site](https://cbratkovics.github.io/entity-resolution/) · [Decision Lab](https://cbratkovics.github.io/entity-resolution/lab/) · [dbt docs](https://cbratkovics.github.io/entity-resolution/dbt/) · [Findings](docs/FINDINGS.md) · [Methods card](docs/METHODS_CARD.md) · [Brief](docs/BRIEF.md) · ![ci](https://github.com/cbratkovics/entity-resolution/actions/workflows/ci.yml/badge.svg)
 
+**[Adjudicate competing reviews](https://cbratkovics.github.io/entity-resolution/lab/#/adjudicate)** ·
+Try a simulated disagreement or compare independent reviewer exports. Inspect the evidence,
+record a ruling and reopen it to see how the approved links change.
+[Workflow and limits](docs/ADJUDICATION.md)
+
 ## What the numbers say
 
 - **What was linked.** The run sampled 482,514 MusicBrainz Album release groups and compared

@@ -142,3 +142,8 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
   .kv dt { margin-top: 6px; }
   input[type="number"] { width: 100%; }
 }
+
+.adjudication .queue-picker { display: block; width: 100%; margin-top: 6px; }
+.adjudication .controls label, .adjudication input { max-width: 100%; min-width: 0; }
+.adjudication .record-pair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.adjudication .panel { overflow-wrap: anywhere; }
