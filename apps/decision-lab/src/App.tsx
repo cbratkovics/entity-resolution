@@ -1,3 +1,4 @@
+import { Adjudicate, type Session } from './views/Adjudicate';
 import { useEffect, useState } from 'react';
 import { ErrorState, Loading, StatusLive } from './components/common';
 import { parseHash, type Route, type View } from './lib/router';
@@ -12,6 +13,7 @@ import { SandboxView } from './views/Sandbox';
 const TABS: { view: View; label: string }[] = [
   { view: 'compare', label: 'Compare' },
   { view: 'cases', label: 'Cases' },
+  { view: 'adjudicate', label: 'Adjudicate' },
   { view: 'replay', label: 'Replay' },
   { view: 'sandbox', label: 'Sandbox' },
   { view: 'receipt', label: 'Receipt' },
@@ -30,6 +32,7 @@ function useRoute(): Route {
 
 export function App() {
   const route = useRoute();
+  const [session, setSession] = useState<Session | null>(null);
   const { core, status, storedNotice, resetLedger } = useStore();
 
   useEffect(() => {
@@ -48,6 +51,9 @@ export function App() {
         break;
       case 'cases':
         body = <CasesView route={route} />;
+        break;
+      case 'adjudicate':
+        body = <Adjudicate session={session} update={setSession} />;
         break;
       case 'replay':
         body = <ReplayView route={route} />;
