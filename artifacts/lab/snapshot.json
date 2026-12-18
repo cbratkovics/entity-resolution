@@ -1079,7 +1079,7 @@
      "unavailable_reason": null,
      "value": 0.047858
     },
-    "note": "Isotonic calibration was fitted on calibrate-fold pairs, so the pair-level error is small; the decision level (top candidate per A record) is overconfident because the maximum of several probabilities is selected.",
+    "note": "Isotonic calibration was fitted on candidate pairs. On the test fold, the top choices were underconfident. In every populated decision bin, the observed match rate exceeded the mean predicted probability.",
     "pair_level_brier": {
      "denominator": null,
      "numerator": null,
@@ -3151,7 +3151,7 @@
    "unit": "ratio"
   },
   "decision_level_ece": {
-   "definition": "The same calibration error over the top candidate of each labelled test-fold A record. Different from the pair level by construction: choosing the maximum selects overconfident probabilities, so a pair-calibrated model is overconfident at decision level.",
+   "definition": "Expected calibration error for the top candidate of each labelled test-fold A record with candidates. The absolute gap measures error size. Compare observed match rates with mean predicted probabilities in each bin to see its direction.",
    "denominator": "none (count-weighted mean absolute gap)",
    "display_name": "Decision-level ECE",
    "kind": "calibration",
