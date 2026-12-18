@@ -136,3 +136,21 @@ def test_words_that_are_not_ratios_are_ignored_and_scratch_covers_ratios(tmp_pat
         root, "The ceiling leaves about three times that. <!-- scratch -->\n", adr=True
     )
     assert problems == [] and checked == 0 and scratch == 1
+
+
+def test_learned_calibration_claim_matches_top_candidate_bins() -> None:
+    """ECE measures the absolute gap. Its direction comes from the reliability bins."""
+    root = Path(__file__).resolve().parents[1]
+    artifact = json.loads((root / "artifacts/eval_learned_v1.json").read_text(encoding="utf-8"))
+    bins = artifact["metrics"]["calibration"]["decision_level"]["bins"]
+    populated = [row for row in bins if row["n"] > 0]
+    assert populated and all(row["mean_probability"] < row["observed_rate"] for row in populated)
+    lab = json.loads((root / "artifacts/lab/snapshot.json").read_text(encoding="utf-8"))
+    note = lab["methods"]["learned_v1"]["calibration"]["note"]
+    for copy in (
+        note,
+        (root / "README.md").read_text(encoding="utf-8"),
+        (root / "docs/FINDINGS.md").read_text(encoding="utf-8"),
+    ):
+        assert "underconfident" in copy.lower()
+        assert "overconfident" not in copy.lower()

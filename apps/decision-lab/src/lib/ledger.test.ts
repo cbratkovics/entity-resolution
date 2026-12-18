@@ -10,6 +10,8 @@ import {
   exportLedger,
   importLedger,
   newEventId,
+  previousLedger,
+  PRIOR_CALIBRATION_DIGEST,
   readStoredLedger,
   storageKey,
   writeStoredLedger,
@@ -138,6 +140,25 @@ describe('ledger persistence', () => {
     const r = readStoredLedger(ref, st);
     expect(r.status).toBe('ok');
     if (r.status === 'ok') expect(r.events).toEqual(ev);
+  });
+
+  it('recovers the previous ledger for export without modifying or merging either version', () => {
+    const st = new MemoryStorage();
+    const prior = { ...ref, analytical_digest: PRIOR_CALIBRATION_DIGEST };
+    const key = storageKey(prior.snapshot_id, prior.analytical_digest);
+    const saved = JSON.stringify(exportLedger(prior, accept([], '111')));
+    st.setItem(key, saved);
+    const current = defer([]);
+    writeStoredLedger(ref, current, st);
+    expect(previousLedger(ref, st)).toEqual(JSON.parse(saved));
+    expect(previousLedger(prior, st)).toBeNull();
+    expect(previousLedger({ ...ref, snapshot_id: 'other' }, st)).toBeNull();
+    expect(importLedger(saved, ref, current).status).toBe('rejected');
+    expect(readStoredLedger(ref, st)).toEqual({ status: 'ok', events: current });
+    expect(st.getItem(key)).toBe(saved);
+    st.setItem(key, '{invalid');
+    expect(previousLedger(ref, st)).toBeNull();
+    expect(st.getItem(key)).toBe('{invalid');
   });
 
   it('reports corrupt JSON and leaves it untouched', () => {

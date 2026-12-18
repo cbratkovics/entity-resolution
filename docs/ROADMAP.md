@@ -10,4 +10,4 @@ Out of scope for v1 (`docs/BRIEF.md` rule 12). Ideas land here, not in the pipel
 - Aggregate the first-release year per release group during extraction so the release tables never hit disk; the extracted tables are what pushes `data/` past a hosted runner's free disk (docs/REPRODUCIBILITY.md).
 - Chunk the feature stage by A block so peak memory drops below the 9 GiB the current run records (docs/REPRODUCIBILITY.md).
 - Half-refit stability check for `learned_v1` (refit on a random half of the fit fold, compare test precision); it measures variance, not leakage.
-- Calibrate on decisions, not pairs: argmax over calibrated pair probabilities biases the chosen probability upward (docs/FINDINGS.md).
+- Evaluate calibration fitted directly on top candidates. The pair-calibrated classifier understated their match rates on this test fold (docs/FINDINGS.md).

@@ -6,7 +6,7 @@ import { CHOSEN_ACTIONS, type ChosenAction, type LabReceipt } from '../lib/contr
 import { casesWithEvents } from '../lib/consequences';
 import { downloadJson, readFileText } from '../lib/download';
 import { fmtInt, fmtNum } from '../lib/format';
-import { exportLedger, type ImportResult } from '../lib/ledger';
+import { exportLedger, previousLedger, type ImportResult } from '../lib/ledger';
 import { buildReceipt, DECISION_QUESTION, DEFAULT_ASSUMPTIONS, defaultAlternatives, defaultLimitations, importReceipt, receiptFileName, scenarioObservations, type Observation, type ReceiptDraft, type ReceiptImportResult } from '../lib/receipt';
 import { useCore, useStore } from '../store';
 
@@ -44,6 +44,7 @@ export function ReceiptView() {
     setAlternatives(null);
   }, [scenarioIdText]);
 
+  const archived = useMemo(() => core ? previousLedger(core.ref) : null, [core]);
   const snapshot = core?.snapshot;
   const manifest = core?.manifest;
   const replayForScenario = scenario.kind === 'replay' && lastReplay && lastReplay.scenario_id === scenarioIdText ? lastReplay.result : null;
@@ -357,6 +358,14 @@ export function ReceiptView() {
       </div>
 
       <h3>Decision ledger</h3>
+      {archived && (
+        <div className="note">
+          <p>This browser has decisions from before the calibration correction. Those events stay with the earlier evidence and are available for download.</p>
+          <button type="button" onClick={() => downloadJson('review-events-before-calibration-correction.json', archived)}>
+            Download earlier ledger ({fmtInt(archived.events.length)} events)
+          </button>
+        </div>
+      )}
       <p>For independent reviews, export each ledger separately and <a href="#/adjudicate">compare them in Adjudicate</a>. Importing here merges events into your own history.</p>
       <div className="panel">
         <p className="small">

@@ -22,11 +22,12 @@ Keys, per method, in `artifacts/eval_<method_version>.json#metrics`: `pair_compl
 
 ## Three things the numbers say
 
-**Rules is the best single method at fixed tiers.** With its two thresholds searched on
-fit-fold decisions, `rules_v1` auto-accepts with precision 0.994615 and recall 0.930917
-against labelled pairs, F1 0.961712; the learned model reaches higher precision, 0.999344, at
-lower recall, 0.849952, F1 0.918614; the exact rule stops at recall 0.760858.
-<!-- cite: artifacts/eval_rules_v1.json#metrics.at_auto_accept.precision; artifacts/eval_rules_v1.json#metrics.at_auto_accept.recall_labelled; artifacts/eval_rules_v1.json#metrics.at_auto_accept.f1; artifacts/eval_learned_v1.json#metrics.at_auto_accept.precision; artifacts/eval_learned_v1.json#metrics.at_auto_accept.recall_labelled; artifacts/eval_learned_v1.json#metrics.at_auto_accept.f1; artifacts/eval_exact_v1.json#metrics.at_auto_accept.recall_labelled -->
+**Rules had the highest F1 at the selected tiers.** Recall here uses only labelled
+records whose true match survived blocking. On the test fold, `rules_v1` had auto-accept
+precision of 0.994615, recall of 0.930917 and F1 of 0.961712. <!-- cite: artifacts/eval_rules_v1.json#metrics.at_auto_accept.precision; artifacts/eval_rules_v1.json#metrics.at_auto_accept.recall_labelled; artifacts/eval_rules_v1.json#metrics.at_auto_accept.f1 -->
+The learned model had higher precision (0.999344) and lower recall (0.849952), with
+F1 of 0.918614, while the exact rule had recall of 0.760858.
+<!-- cite: artifacts/eval_learned_v1.json#metrics.at_auto_accept.precision; artifacts/eval_learned_v1.json#metrics.at_auto_accept.recall_labelled; artifacts/eval_learned_v1.json#metrics.at_auto_accept.f1; artifacts/eval_exact_v1.json#metrics.at_auto_accept.recall_labelled -->
 At the documented settings, the learned method's 6,016-record review queue is smaller than the
 rules queue of 25,076, which can be useful when auto-accept precision and review capacity matter
 more than recall. <!-- cite: artifacts/eval_learned_v1.json#metrics.ambiguity_rule.review_queue; artifacts/eval_rules_v1.json#metrics.ambiguity_rule.review_queue -->
@@ -49,18 +50,17 @@ A matcher reported by coverage alone would rank the methods by how boldly they a
 unlabelled records; reported by precision over labelled records, the ranking is about
 correctness. Both numbers are in the table because they answer different questions.
 
-**Calibration is where the learned model earns its place.** Its pair-level probabilities are
-isotonic-calibrated on the calibrate fold and the test-fold pair-level ECE is 0.000147; the
-decision-level ECE, measured on each A record's top candidate, is 0.047858.
+**Calibration depends on which predictions we evaluate.** I fitted isotonic calibration on
+candidate pairs in the calibration fold. On the test fold, expected calibration error (ECE)
+was 0.000147 across labelled pairs and 0.047858 for the top candidates.
 <!-- cite: artifacts/eval_learned_v1.json#metrics.calibration.pair_level.ece; artifacts/eval_learned_v1.json#metrics.calibration.decision_level.ece -->
-The gap is a selection effect: the argmax over calibrated pair probabilities picks the
-candidate whose probability is highest, and that choice biases the chosen probability upward,
-so the tiers act on slightly overconfident numbers even though the pair probabilities are not.
-The rules score, used as a probability without calibration, shows the opposite pattern: a
-decision-level ECE of 0.012978 not by design and a pair-level ECE of 0.402040, because the raw
-score is nowhere near a probability across the millions of candidate pairs.
-<!-- cite: artifacts/eval_rules_v1.json#metrics.calibration.decision_level.ece; artifacts/eval_rules_v1.json#metrics.calibration.pair_level.ece -->
-Calibrating on decisions rather than pairs is on the roadmap.
+ECE measures the size of the error. To determine its direction, I compared the observed
+match rate with the mean predicted probability in each populated decision bin. The observed
+rate was higher in every bin, so the learned model was underconfident on these top choices.
+<!-- cite: artifacts/eval_learned_v1.json#metrics.calibration.decision_level.bins -->
+The uncalibrated rules score had a decision-level ECE of 0.012978 and a pair-level ECE of
+0.402040. <!-- cite: artifacts/eval_rules_v1.json#metrics.calibration.decision_level.ece; artifacts/eval_rules_v1.json#metrics.calibration.pair_level.ece -->
+For a workflow that acts on a single match, check calibration at that decision level.
 
 ## What a review budget buys
 
@@ -111,8 +111,9 @@ Numbered; the mandatory entries first.
 1. **Unlinked is not non-match.** An A record without a MusicBrainz link to Discogs may still
    have a matching master; the sample's unlinked records are unlabelled, not negative, and
    the truth is incomplete in the direction nobody can measure from these sources.
-2. **Recall is against labelled pairs only.** `recall_labelled` and `recall_overall` count
-   correct accepts over labelled A records; nothing is known about the rest.
+2. **Recall depends on blocking.** Both measures count correct auto-accepts.
+   `recall_labelled` divides by labelled A records with a true match among the candidates.
+   `recall_overall` divides by all labelled A records, including those missed by blocking.
 3. **Scope exclusion.** Release groups that are not of primary type Album are out of scope:
    105,485 truth links, of which 71,669 Single, 31,249 EP, 1,243 with no type at all, 1,216
    Other and 108 Broadcast. <!-- cite: artifacts/truth_audit.json#truth_out_of_scope; artifacts/truth_audit.json#truth_out_of_scope_by_primary_type.Single; artifacts/truth_audit.json#truth_out_of_scope_by_primary_type.EP; artifacts/truth_audit.json#truth_out_of_scope_by_primary_type.none; artifacts/truth_audit.json#truth_out_of_scope_by_primary_type.Other; artifacts/truth_audit.json#truth_out_of_scope_by_primary_type.Broadcast -->
@@ -125,9 +126,9 @@ Numbered; the mandatory entries first.
 6. **Blocking loss.** After the cap, 96.2% of sampled truth pairs are reachable; the rest,
    including the 240 lost to the per-A cap, are unreachable by every method.
    <!-- cite: artifacts/blocking_report.json#pair_completeness.after_cap; artifacts/blocking_report.json#pair_completeness.truth_pairs_lost_to_cap -->
-7. **Decision-level overconfidence.** `learned_v1` is calibrated on pairs; its top-candidate
-   probabilities are overconfident by the selection effect described above, ECE 0.047858
-   against 0.000147 at pair level. <!-- cite: artifacts/eval_learned_v1.json#metrics.calibration.decision_level.ece; artifacts/eval_learned_v1.json#metrics.calibration.pair_level.ece -->
+7. **Decision-level calibration.** The top-candidate probabilities were underconfident on
+   this test fold. The size and direction of the gap may change on another population.
+   <!-- cite: artifacts/eval_learned_v1.json#metrics.calibration.decision_level.bins -->
 8. **Cap ordering is a choice.** The per-A cap keeps the 200 candidates with the most block
    keys; another ordering would keep a different 6,035,571 pairs out.
    <!-- cite: artifacts/blocking_report.json#candidate_cap_per_a; artifacts/blocking_report.json#cap_overflow.pairs_dropped -->

@@ -233,6 +233,24 @@ export function readStoredLedger(snapshot: SnapshotRef, storage: Storage | null 
   }
 }
 
+// The calibration correction changed the snapshot digest, but kept the benchmark ID.
+// Allow the earlier ledger to be downloaded with its original evidence reference only.
+export const PRIOR_CALIBRATION_DIGEST = 'ac76c88791eadd3a4748241b2b443cd43415cc394a7af42b3d187eb4fe1cfa9a';
+
+export function previousLedger(snapshot: SnapshotRef, storage: Storage | null = safeStorage()): ReviewEventsExport | null {
+  if (!storage || snapshot.analytical_digest === PRIOR_CALIBRATION_DIGEST) return null;
+  try {
+    const raw = storage.getItem(storageKey(snapshot.snapshot_id, PRIOR_CALIBRATION_DIGEST));
+    if (!raw) return null;
+    const saved = reviewEventsV(JSON.parse(raw), 'stored');
+    if (saved.snapshot.snapshot_id !== snapshot.snapshot_id || saved.snapshot.analytical_digest !== PRIOR_CALIBRATION_DIGEST) return null;
+    if (!saved.events.length || checkLedger(saved.events) || saved.events.some(e => e.snapshot_id !== snapshot.snapshot_id)) return null;
+    return saved;
+  } catch {
+    return null;
+  }
+}
+
 export function writeStoredLedger(snapshot: SnapshotRef, events: readonly ReviewEvent[], storage: Storage | null = safeStorage()): boolean {
   if (!storage) return false;
   try {
