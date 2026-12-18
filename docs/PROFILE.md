@@ -205,9 +205,8 @@ Written after the profile; every number is the artifact value it cites.
   <!-- cite: artifacts/profile/wikidata.json#records.duplicate_key.record_rate; artifacts/profile/wikidata.json#records.duplicate_key.largest_key_size -->
   The top class holds 133,223 items and the next 23,096. <!-- cite: artifacts/profile/wikidata.json#records.by_class_top.Q482994; artifacts/profile/wikidata.json#records.by_class_top.Q134556 -->
 - **Structural limitation.** The items were selected by having P1954, so every side-A record in
-  a Wikidata sample is linked by construction. There is no unlinked A population, which means the
-  coverage-versus-accuracy comparison the brief exists to show cannot be made on side A; it could
-  only be made on the Discogs side.
+  a Wikidata sample is linked by construction. It cannot show how accepting unlabelled
+  A records affects coverage. An algorithm can still assign an incorrect match.
 
 ### Proposed side A and sample scope
 
@@ -222,15 +221,13 @@ above. <!-- cite: artifacts/profile/musicbrainz.json#acquisition.bytes -->
 
 - A population: the 2,324,821 Album release groups; B population: all 2,589,349 masters (Discogs
   masters are album-level works with no type field). <!-- cite: artifacts/profile/musicbrainz.json#records.albums; artifacts/profile/discogs.json#records.total -->
-- Truth pairs in scope: the 242,542 alive links whose release group is an Album.
-  <!-- cite: artifacts/profile/musicbrainz.json#truth.a_records_with_link_by_primary_type.Album -->
-  Restricting to Album drops the Single and EP links; they are kept as a
-  Limitations entry, not silently excluded, and are counted as `truth_unsampled`.
-- Sample: every alive Album truth pair, plus hash-selected unlinked Album release groups and
-  unlinked masters with an unlinked share of one half on each side, so the sampled A and B sides
-  each hold about twice the linked count. <!-- param --> That gives roughly 485,000 A records
-  and 485,000 B records, with the `test` fold holding a fifth of the B records and of the truth
-  pairs by construction. <!-- param -->
+- The profile counted 242,542 Album release groups with links. <!-- cite: artifacts/profile/musicbrainz.json#truth.a_records_with_link_by_primary_type.Album -->
+  The subsequent audit retained 241,752 in-scope pairs after checking whether the masters were present.
+  <!-- cite: artifacts/truth_audit.json#in_sample.pairs -->
+  The audit records non-Album links as `truth_out_of_scope` (ADR-0001).
+- The sample retained those pairs and added hash-selected unlinked records, giving 482,514
+  release groups and 481,860 masters. <!-- cite: artifacts/manifest.json#counts.musicbrainz.sampled; artifacts/manifest.json#counts.discogs.sampled -->
+  The split uses release groups (ADR-0003).
 - Expected candidate pairs: not estimable before the blocking keys exist (Phase 3); the per-A cap
   of 200 bounds the union at 200 times the A count, and the duplicate-key rates above (4.5% of
   masters and 3.2% of release groups share a normalised key) are the first sign of how big the

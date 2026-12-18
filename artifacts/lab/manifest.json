@@ -1,9 +1,9 @@
 {
- "analytical_digest": "ac76c88791eadd3a4748241b2b443cd43415cc394a7af42b3d187eb4fe1cfa9a",
+ "analytical_digest": "f39e0433746332022aa3d0b02a425612ba668aab7ff3033f6c3535e1fbcc7634",
  "build": {
-  "builder_code_commit": "4a4e3d4e3cddb187fdeba4a7261ef5ab8a5369cc",
+  "builder_code_commit": "e181156384e2409a59fdc3ce68fd7d6f9e365869",
   "builder_version": "1.0",
-  "built_at_utc": "2026-09-27T01:47:24+00:00"
+  "built_at_utc": "2026-12-18T21:42:03+00:00"
  },
  "capabilities": {
   "case_explorer": {
@@ -133,12 +133,12 @@
   },
   "snapshot.json": {
    "analytical": true,
-   "bytes": 92291,
+   "bytes": 92264,
    "generated_from": "committed_artifacts",
    "recomputable_without_local_data": true,
    "rows": 3,
    "schema": "lab_snapshot",
-   "sha256": "06bb38cf5cfda5d0c4c6bc0c8fff6fb9d4602b2bad6c53bd535168b49ebf92e1"
+   "sha256": "45a3c1eeb089071f1920ac6ab565ea8c37154ad83d27cd1fc776720f6765b742"
   }
  },
  "lab_manifest_version": "1.0",
@@ -403,7 +403,7 @@
   {
    "path": "docs/FINDINGS.md",
    "role": "findings_narrative",
-   "sha256": "4edc29a8189cd8df8059e794a11cc02f079a5a04498dab6d0aee9bbd04d3c0b7"
+   "sha256": "c52453a85a13dd020c2227508cff4263b5936d16040d43d77a14e3d73fea1f59"
   }
  ],
  "supported_operations": [

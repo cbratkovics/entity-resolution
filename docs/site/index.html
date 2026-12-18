@@ -42,9 +42,9 @@
 
   <h2>Methods on the test fold</h2>
   <div class="panel"><table id="methods"><thead><tr>
-    <th>method</th><th>pair completeness</th><th>precision</th><th>recall (labelled)</th><th>recall (overall)</th><th>F1</th><th>coverage</th><th>unverified accepts</th><th>review queue</th><th>ECE (decisions)</th>
+    <th>method</th><th>pair completeness</th><th>precision</th><th>recall (reachable)</th><th>recall (overall)</th><th>F1</th><th>coverage</th><th>unverified accepts</th><th>review queue</th><th>ECE (decisions)</th>
   </tr></thead><tbody></tbody></table></div>
-  <p class="note">Source: <code>fct_eval_metrics.json</code>. Precision, recall and F1 are over labelled A records; coverage counts every test-fold A record; unverified accepts are auto-accepts on unlabelled A records, counted by coverage and not by the accuracy metrics.</p>
+  <p class="note">Source: <code>fct_eval_metrics.json</code>. Reachable recall divides correct auto-accepts by labelled records whose true match survived blocking. Overall recall includes all labelled records in the denominator. F1 uses reachable recall. Coverage includes unverified accepts on unlabelled records.</p>
 
   <h2>Reliability: top-candidate probability against observed correctness</h2>
   <div class="panel"><svg id="reliability" viewBox="0 0 640 360" role="img" aria-label="Reliability diagram per method at decision level"></svg>

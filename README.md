@@ -12,14 +12,15 @@ record a ruling and reopen it to see how the approved links change.
 ## What the numbers say
 
 - **What was linked.** The run sampled 482,514 MusicBrainz Album release groups and compared
-  them with Discogs masters; 241,752 in-scope truth pairs measure blocking. <!-- cite: artifacts/manifest.json#counts.musicbrainz.sampled; artifacts/blocking_report.json#pair_completeness.truth_pairs -->
+  them with 481,860 sampled Discogs masters. <!-- cite: artifacts/manifest.json#counts.musicbrainz.sampled; artifacts/blocking_report.json#b_records -->
+  Blocking was evaluated on 241,752 in-scope truth pairs. <!-- cite: artifacts/blocking_report.json#pair_completeness.truth_pairs -->
   Unlinked MusicBrainz records are unlabelled—not known non-matches—so they inform coverage,
   not the accuracy metrics.
 - **Blocking made the comparison tractable.** Five keys recover about 96.3% of those truth
   pairs before the per-record candidate cap and about 96.2% after it, reducing the candidate
   set to 7,595,477 pairs rather than scoring the full cross-product. <!-- cite: artifacts/blocking_report.json#pair_completeness.union; artifacts/blocking_report.json#pair_completeness.after_cap; artifacts/blocking_report.json#candidate_pairs_after_cap -->
-- **Fixed weighted rules have the highest F1 at the selected tiers.** On labelled test-fold
-  records, `rules_v1` has precision 0.994615 and recall 0.930917, for F1 0.961712;
+- **Fixed weighted rules have the highest F1 at the selected tiers.** On the test fold, recall here uses only
+  labelled records whose true match survived blocking. At auto-accept, `rules_v1` has precision 0.994615 and recall 0.930917, for F1 0.961712;
   `learned_v1` trades recall for higher precision, reaching 0.999344 precision at 0.849952
   recall and F1 0.918614.
   <!-- cite: artifacts/eval_rules_v1.json#metrics.at_auto_accept.precision; artifacts/eval_rules_v1.json#metrics.at_auto_accept.recall_labelled; artifacts/eval_rules_v1.json#metrics.at_auto_accept.f1; artifacts/eval_learned_v1.json#metrics.at_auto_accept.precision; artifacts/eval_learned_v1.json#metrics.at_auto_accept.recall_labelled; artifacts/eval_learned_v1.json#metrics.at_auto_accept.f1 -->
@@ -31,11 +32,13 @@ record a ruling and reopen it to see how the approved links change.
   unlabelled test-fold records, 0.093498 of its accepts, against 1,103 and 0.027062 for
   `learned_v1`; they lift coverage and are excluded from every accuracy figure.
   <!-- cite: artifacts/eval_rules_v1.json#metrics.unverified_accepts.count; artifacts/eval_rules_v1.json#metrics.unverified_accepts.share_of_accepts; artifacts/eval_learned_v1.json#metrics.unverified_accepts.count; artifacts/eval_learned_v1.json#metrics.unverified_accepts.share_of_accepts -->
-- **Calibration is where `learned_v1` earns its place.** Its pair-level ECE on the test fold is
-  0.000147 and its decision-level ECE 0.047858: the argmax over calibrated pair probabilities
-  selects upward, so the tiers act on slightly overconfident numbers; the uncalibrated rules
-  score sits at 0.402040 at pair level.
-  <!-- cite: artifacts/eval_learned_v1.json#metrics.calibration.pair_level.ece; artifacts/eval_learned_v1.json#metrics.calibration.decision_level.ece; artifacts/eval_rules_v1.json#metrics.calibration.pair_level.ece -->
+- **Calibration changes when we select a match.** On the test fold, the learned model’s
+  expected calibration error (ECE) was 0.000147 across candidate pairs and 0.047858 for top
+  candidates. <!-- cite: artifacts/eval_learned_v1.json#metrics.calibration.pair_level.ece; artifacts/eval_learned_v1.json#metrics.calibration.decision_level.ece -->
+  Its top choices were underconfident in every populated bin. The observed
+  match rate exceeded the mean predicted probability in each bin. The uncalibrated rules
+  score had a pair-level ECE of 0.402040.
+  <!-- cite: artifacts/eval_rules_v1.json#metrics.calibration.pair_level.ece; artifacts/eval_learned_v1.json#metrics.calibration.decision_level.bins -->
 
 `docs/FINDINGS.md` carries the full argument with the review-budget table and the limitations.
 
@@ -81,8 +84,8 @@ flowchart LR
 
 A matcher that reports "linked most records" has said nothing about how many of those links
 are right. This project separates the two claims: `coverage` is a volume measure, `precision`
-is an accuracy measure, and `recall_labelled` is recall against the pairs the source itself
-labels, stated as such because an unlinked record is not evidence of a non-match. Every number
+is an accuracy measure, and `recall_labelled` counts correct accepts over labelled
+records whose true match survived blocking. Overall recall also counts blocking misses. Every number
 is read from a committed artifact and cited by key; `scripts/check_numbers.py` fails CI when a
 number in this file has no citation or does not match its artifact.
 

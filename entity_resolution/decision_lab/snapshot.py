@@ -186,10 +186,9 @@ METRIC_DEFINITIONS: dict[str, dict[str, str]] = {
     "decision_level_ece": {
         "display_name": "Decision-level ECE",
         "definition": (
-            "The same calibration error over the top candidate of each labelled test-fold A "
-            "record. Different from the pair level by construction: choosing the maximum "
-            "selects overconfident probabilities, so a pair-calibrated model is overconfident "
-            "at decision level."
+            "Expected calibration error for the top candidate of each labelled test-fold A "
+            "record with candidates. The absolute gap measures error size. Compare observed "
+            "match rates with mean predicted probabilities in each bin to see its direction."
         ),
         "numerator": "none (count-weighted mean absolute gap)",
         "denominator": "none (count-weighted mean absolute gap)",
@@ -231,9 +230,9 @@ CALIBRATION_NOTES: dict[str, str] = {
         "calibrated probability."
     ),
     "learned_v1": (
-        "Isotonic calibration was fitted on calibrate-fold pairs, so the pair-level error is "
-        "small; the decision level (top candidate per A record) is overconfident because the "
-        "maximum of several probabilities is selected."
+        "Isotonic calibration was fitted on candidate pairs. On the test fold, the top "
+        "choices were underconfident. In every populated decision bin, the observed match "
+        "rate exceeded the mean predicted probability."
     ),
 }
 

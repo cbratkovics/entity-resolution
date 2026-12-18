@@ -9,21 +9,22 @@ same Discogs masters dump, 347,237 alive truth pairs for MusicBrainz and 163,352
 <!-- cite: artifacts/profile/musicbrainz.json#truth.alive; artifacts/profile/wikidata.json#truth.alive -->
 The dead-id rate is 0.7% for MusicBrainz and 0.9% for Wikidata. <!-- cite: artifacts/profile/musicbrainz.json#truth.dead_rate; artifacts/profile/wikidata.json#truth.dead_rate -->
 Wikidata's population was selected by having P1954, so every one of its 164,711 items is
-linked by construction; it has no unlinked A records, and on that side coverage and accuracy
-would be the same number. <!-- cite: artifacts/profile/wikidata.json#records.total -->
+linked by construction. <!-- cite: artifacts/profile/wikidata.json#records.total -->
+That sample cannot show how accepting unlabelled records affects
+coverage. A method could still assign the wrong master to a labelled item.
 Only 91.8% of its items carry an English label. <!-- cite: artifacts/profile/wikidata.json#records.completeness.title -->
 
 **Decision.**
 
 1. *Side A is MusicBrainz release groups.* `PROJECT.side_a = "musicbrainz"`. Wikidata stays in
    `docs/DATA_SOURCES.md` as profiled and rejected, and its profile artifact is kept.
-2. *Sample scope.* Side A is release groups of primary type Album only, 2,324,821 records; side B
-   is all 2,589,349 masters. <!-- cite: artifacts/profile/musicbrainz.json#records.albums; artifacts/profile/discogs.json#records.total -->
-   The sample holds every alive Album truth pair, 242,542 of them, plus hash-selected unlinked
-   records to an unlinked share of `0.50` on each side. <!-- cite: artifacts/profile/musicbrainz.json#truth.a_records_with_link_by_primary_type.Album -->
-   Links whose release group is a Single (71,985), an EP (31,437) or another type are a scope
-   exclusion: the truth audit counts them as `truth_out_of_scope`, separately from
-   `truth_unsampled` (hash-excluded) and `truth_dead`. <!-- cite: artifacts/profile/musicbrainz.json#truth.a_records_with_link_by_primary_type.Single; artifacts/profile/musicbrainz.json#truth.a_records_with_link_by_primary_type.EP -->
+2. *Sampling frame.* Before sampling, the eligible populations comprised 2,324,821 Album
+   release groups and all 2,589,349 Discogs masters. <!-- cite: artifacts/profile/musicbrainz.json#records.albums; artifacts/profile/discogs.json#records.total -->
+   The profile counted 242,542 Album release groups with a link. <!-- cite: artifacts/profile/musicbrainz.json#truth.a_records_with_link_by_primary_type.Album -->
+   The audit retained 241,752 in-scope pairs with a master present in the dump. <!-- cite: artifacts/truth_audit.json#in_sample.pairs -->
+   Hash sampling adds unlinked records to reach an unlinked share of `0.50` on each side.
+   The audit records links from Singles, EPs and other non-Album groups as `truth_out_of_scope`,
+   separately from `truth_unsampled` (hash-excluded) and `truth_dead` (absent master).
    Masters linked only from out-of-scope release groups stay eligible as B distractors and carry
    the flag `b_linked_out_of_scope` in the sample, so Phase 4 can report false positives that
    involve them.
